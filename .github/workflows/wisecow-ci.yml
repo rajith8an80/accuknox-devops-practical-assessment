@@ -35,6 +35,7 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/wisecow:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/wisecow:${{ github.sha }}
 
+  
   deploy-to-kubernetes:
     needs: build-and-push
     runs-on: self-hosted
@@ -42,15 +43,15 @@ jobs:
     steps:
       - name: Verify Kubernetes connection
         run: kubectl get nodes
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass
 
       - name: Deploy latest image to Kubernetes
         run: |
           kubectl set image deployment/wisecow-deployment wisecow=medhanshniskharsh/wisecow:${{ github.sha }}
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass
 
       - name: Verify deployment rollout
         run: |
           kubectl rollout status deployment/wisecow-deployment --timeout=180s
           kubectl get pods
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass
